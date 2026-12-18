@@ -1,0 +1,168 @@
+import os
+
+Wyrazenie = "2+2*2^2".replace(" ", "")
+OrginalnaLiczba = ""
+
+#tablice
+ZnakiIPiorytet = {
+    "+": 1,
+    "-": 1,
+    "−": 1,
+    "*": 2,
+    "×": 2,
+    "/": 2,
+    ":": 2,
+    "^": 3, #narazie bez potęg i nawiazów
+}
+SameZnaki = list(ZnakiIPiorytet)
+
+LiczbyTablica = []
+StosLista = []
+WszystkieLiczby = []
+
+LiczbyDoObliczen = []
+Znak = None
+IndexZnaku : int = None
+
+for index, value in enumerate(Wyrazenie):
+    PrzewidywanaLiczba = OrginalnaLiczba + value
+    
+    if value in "()":
+        WszystkieLiczby.append(value)
+        OrginalnaLiczba = ""
+        try:
+            float(PrzewidywanaLiczba)
+            LiczbyTablica.append(PrzewidywanaLiczba)
+            WszystkieLiczby.append(OrginalnaLiczba)
+        except ValueError:
+            pass
+        continue
+        
+    #tutaj po prostu przewidz błąd szybiciej czy ostania liczba nie jest znak
+    if index + 1 >= len(Wyrazenie) and value in SameZnaki:
+        print(f"Błąd składniowy, sprawdz równanie lub wpisz jeszcze raz \na gdybyś chciał skopiować: {Wyrazenie}")
+        os._exit(69)
+
+    #trudne musze pisac by myslec
+    #to jeszcze jest liczba wiec się zgadza mozna zwiekszac
+    try:
+        float(PrzewidywanaLiczba)
+        OrginalnaLiczba = PrzewidywanaLiczba
+    #tutaj to juz nie jest liczba tylko np. "-123+" czyli znak wiec i to znak a liczbe przerwij
+    except ValueError:
+        if value == "-" and not Wyrazenie[index - 1].isnumeric() and Wyrazenie[index + 1].isnumeric() or index == 0:
+            OrginalnaLiczba = PrzewidywanaLiczba
+            continue
+        elif value in SameZnaki:
+            #Sprawdz czy stosy się nie powtarzają np. nie ma / obok * bo w tedy nie mozna lub jest ostatnia
+            if Wyrazenie[index - 1] in SameZnaki or Wyrazenie[index + 1] in SameZnaki and Wyrazenie[index + 1] != "-":
+                print(f"Błąd składniowy, sprawdz równanie lub wpisz jeszcze raz \na gdybyś chciał skopiować: {Wyrazenie}")
+                os._exit(67)
+            print("Na stos moze pójśc: ", value)
+            StosLista.append(value)
+            WszystkieLiczby.append(value)
+        
+        LiczbyTablica.append(OrginalnaLiczba)
+        WszystkieLiczby.append(OrginalnaLiczba)
+        OrginalnaLiczba = ""
+        
+    if index + 1 >= len(Wyrazenie):
+        try:
+            float(PrzewidywanaLiczba)
+            LiczbyTablica.append(PrzewidywanaLiczba)
+            WszystkieLiczby.append(OrginalnaLiczba)
+        except ValueError:
+            pass
+            
+    
+    #print("Koniec petli teraz tablica wyglad tak: ", LiczbyTablica, "\n \n")
+
+print(LiczbyTablica)
+print(StosLista)
+print("Wszystkie liczby:",WszystkieLiczby)
+
+for i in range(len(StosLista)):
+    IndxSortu = StosLista[i]
+    Waga = ZnakiIPiorytet[IndxSortu]
+    
+    for j in range(len(StosLista)):
+        ScanowanyIndexSortu = StosLista[j]
+        ScanowanaWaga = ZnakiIPiorytet[ScanowanyIndexSortu]
+        
+        if ScanowanaWaga > Waga:
+            StosLista.insert(j, StosLista[i])
+            StosLista.pop(i)
+            break
+    
+for i in range(len(StosLista)):
+    LiczbyTablica.append(StosLista[-1])
+    StosLista.pop(-1)
+
+#teraz obslug dodawania liczb
+while len(LiczbyTablica) > 2:
+    print("Liczenie w trakcie: ", LiczbyTablica)
+
+    for i in LiczbyTablica:
+        #To jest juz liczba
+        print(i)
+        if i in SameZnaki:
+            Znak = i
+            IndexZnaku = LiczbyTablica.index(i)
+            break
+
+    for j in range(1, 3, +1):
+        
+        if LiczbyTablica[IndexZnaku - j] not in SameZnaki:
+            LiczbyDoObliczen.append(float(LiczbyTablica[IndexZnaku - j]))
+            LiczbyTablica.pop(IndexZnaku - j)
+            print(LiczbyDoObliczen, "lista")
+        else:
+            print(LiczbyTablica[IndexZnaku - j], "not")
+    print(LiczbyDoObliczen, "lista 2 index", IndexZnaku)
+
+    #Kiedy znajdzie 2 Liczby
+    if len(LiczbyDoObliczen) > 1:
+        if Znak == "+":
+            LiczbyTablica.insert(IndexZnaku - 1, str(LiczbyDoObliczen[1] + LiczbyDoObliczen[0]))
+        elif Znak == "*" or Znak == "×":
+            LiczbyTablica.insert(IndexZnaku - 1, str(LiczbyDoObliczen[1] * LiczbyDoObliczen[0]))
+        elif Znak == "-" or Znak == "−":
+            LiczbyTablica.insert(IndexZnaku - 1, str(LiczbyDoObliczen[1] - LiczbyDoObliczen[0]))
+        elif Znak == "/" or Znak == ":":
+            if str(LiczbyDoObliczen[0]) == '0':
+                print("NIE MOZESZ PODZIELIC PRZEZ 0 PAJACU!!!!1 \n Koncze tą robote wiecej nie policze")
+                break
+            else:
+                LiczbyTablica.insert(IndexZnaku - 1, str(float(LiczbyDoObliczen[1] / LiczbyDoObliczen[0])))
+        elif Znak == "^":
+            LiczbyTablica.insert(IndexZnaku - 1, str(pow(LiczbyDoObliczen[1], LiczbyDoObliczen[0])))
+        LiczbyTablica.pop(IndexZnaku - len(LiczbyDoObliczen))
+
+    #reset na kolejna petle
+    LiczbyDoObliczen = []
+    Znak = None
+    IndexZnaku = None
+
+
+print(LiczbyTablica)
+print(StosLista)
+
+"""
+if value == "(":
+        #StosLista.append(value)
+        #tutaj inaczej juz rozumiem czemu niektórzy mieli petle while w tym skrypcie
+        
+        indexMove = 1
+        while not value in "()":
+            SprawdzanaLiczba = Wyrazenie[index + indexMove]
+            if SprawdzanaLiczba in SameZnaki:
+                StosLista.insert(0, SprawdzanaLiczba)
+        
+        #reset  
+        OrginalnaLiczba = ""
+        PrzewidywanaLiczba = ""
+        continue
+    
+    if value == ")":
+        continue
+"""
